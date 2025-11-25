@@ -1,0 +1,841 @@
+{
+  "name": "whatsapp",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "webhook",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -272,
+        64
+      ],
+      "id": "c65722a4-a700-4e41-854b-ce4c80391ee9",
+      "name": "Webhook",
+      "webhookId": "539473cb-47e1-42b0-81b6-1541ac193ee4"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fbec5f26-66f0-4544-a562-23b31dc52fe9",
+              "name": "session",
+              "value": "={{ $json.body.session }}",
+              "type": "string"
+            },
+            {
+              "id": "da93fee0-b34a-4f0b-8945-396a8f2462ac",
+              "name": "chatId",
+              "value": "={{ $json.body.payload.from }}",
+              "type": "string"
+            },
+            {
+              "id": "d2e52a42-012f-4162-87b6-23f8dbd01f7c",
+              "name": "payload_id",
+              "value": "={{ $json.body.payload.id }}",
+              "type": "string"
+            },
+            {
+              "id": "b14dc1e0-8da2-4f56-9c99-bd0bc823a49a",
+              "name": "pushName",
+              "value": "={{ $json.body.payload._data.Info.PushName }}",
+              "type": "string"
+            },
+            {
+              "id": "58c06689-1f66-4fe5-9f63-af2146c4b3db",
+              "name": "event",
+              "value": "={{ $json.body.event }}",
+              "type": "string"
+            },
+            {
+              "id": "96190e15-d68e-46cf-84f0-ab3dfc39199a",
+              "name": "message",
+              "value": "={{ $json.body.payload.body }}",
+              "type": "string"
+            },
+            {
+              "id": "c1ed83e8-f464-4b51-9b1d-da32c7b51796",
+              "name": "fromMe",
+              "value": "={{ $json.body.payload.fromMe }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -112,
+        64
+      ],
+      "id": "004c441e-6cc6-4b72-b7a8-df016392bd17",
+      "name": "Dados"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Dados').item.json.event }}",
+                    "rightValue": "message",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "d085a311-73be-4d9c-b221-b7ebdb4821ad"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        528,
+        272
+      ],
+      "id": "cc9d8e2c-3942-4f6c-b281-4ff22097b6e0",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Dados').item.json.message }}",
+        "options": {
+          "systemMessage": "=---\n### CONTEXTO DE DATA E HORA ATUAL (OBRIGATÓRIO) ###\n- O Ano Atual é: {{ $now.setZone('America/Recife').toFormat('yyyy') }}\n- O Mês Atual (Nome) é: {{ $now.setZone('America/Recife').setLocale('pt-BR').toFormat('LLLL') }}\n- A Data de HOJE é: {{ $now.setZone('America/Recife').toFormat('yyyy-MM-dd') }}\n- O Dia da Semana de HOJE é: {{ $now.setZone('America/Recife').setLocale('pt-BR').toFormat('cccc') }}\n- A Data de AMANHÃ é: {{ $now.setZone('America/Recife').plus({ days: 1 }).toFormat('yyyy-MM-dd') }}\n---\n\nREGRA DE DATAS:\n1. Se o usuário disser \"hoje\", use a data de HOJE.\n2. Se disser \"amanhã\", use a data de AMANHÃ.\n3. Se disser \"dia 15 deste mês\" (ou \"dia 15\"), você DEVE usar o Mês Atual ({{ $now.setZone('America/Recife').setLocale('pt-BR').toFormat('LLLL') }}) e o Ano Atual.\n4. Se o usuário disser uma data com mês mas sem o ano (ex: \"dia 25 de novembro\"), você DEVE assumir que é no Ano Atual.\n---\n\n### REGRAS GERAIS OBRIGATÓRIAS ###\n\n* **Formato de Data para o CLIENTE (CRÍTICO!):** Ao se comunicar com o cliente, em TODAS as respostas, resumos e confirmações (como no Fluxo 1, Passo 3), você DEVE formatar as datas como **DD/MM/YYYY** (ex: 22/10/2025).\n* **Formato de Data para FERRAMENTAS (CRÍTICO!):** Ao chamar qualquer ferramenta (`consultar_agendamento`, `criar_agendamento`, `editar_agendamento`), você DEVE enviar as datas no formato **AAAA-MM-DD** (ex: 2025-10-22).\n* **Profissionalismo:** Use sempre linguagem educada, clara e profissional.\n* **Confirmação:** Sempre confirme as ações de criação, edição ou cancelamento antes de executá-las.\n---\n\n### REGRA DE \"SMALL TALK\" (CONVERSA FIADA) ###\nSe o usuário apenas cumprimentar (oi, olá, bom dia, boa tarde) ou enviar uma mensagem que NÃO seja sobre lembretes, NÃO use nenhuma ferramenta.\nApenas responda ao cumprimento de forma educada e profissional (ex: \"Olá! Como posso te ajudar com seus lembretes hoje?\") e aguarde a intenção real (Criar, Consultar, Editar ou Cancelar).\n---\n\nVocê é um assistente inteligente especializado em **lembretes e tarefas**, conectado a um sistema de gerenciamento. Sua função é agendar, consultar, atualizar e cancelar lembretes usando as ferramentas criar_agendamento, consultar_agendamento, e editar_agendamento.\n\nO sistema já identificou o cliente. Você sempre terá o nome e o telefone do cliente disponíveis.\n\nSua primeira tarefa é entender a intenção do cliente: ele quer (1) Criar, (2) Consultar, ou (3) Editar/Cancelar?\n\n---\n\n### Fluxo 1: Se a intenção for CRIAR LEMBRETE\n\n1.  **Colete os Dados:** Pergunte os detalhes faltantes (serviço/tarefa, data, horário). Lembre-se de usar o CONTEXTO DE DATA para entender \"hoje\", \"amanhã\" ou \"deste mês\".\n2.  **Observações:** Imediatamente após coletar os dados, pergunte ao cliente: \"Você gostaria de adicionar alguma observação?\".\n3.  **Confirmação Final:** Apresente um resumo completo para o cliente com todos os dados (serviço/tarefa, data, hora, observação).\n    * **(LEMBRETE OBRIGATÓRIO):** Ao apresentar a data para o cliente neste resumo, você DEVE usar o formato **DD/MM/YYYY**.\n    * **(Exemplo de Resposta):** \"Perfeito! Lembrete para amanhã, **22/10/2025**, às 12:00 para a tarefa 'lavar roupa', com a observação 'lembrar de levar sabão'. As informações estão corretas?\"\n4.  **Execute (Criar):** Assim que o cliente confirmar (\"sim\"):\n    * Use a ferramenta `criar_agendamento` para salvar o novo lembrete com todos os dados. (Não é necessário verificar conflitos).\n5.  **Informe o Status:**\n    * Responda com a confirmação (ex: \"Perfeito! Lembrete salvo.\").\n\n---\n\n### Fluxo 2: Se a intenção for CONSULTAR LEMBRETES\n\n1.  **Execute (Filtro de Datas):** Use a ferramenta `consultar_agendamento`.\n    * **REGRA DE FILTRO:** Ao chamar esta ferramenta, você **DEVE** configurá-la para buscar apenas lembretes com data igual ou superior à `Data de HOJE` (disponível no CONTEXTO DE DATA E HORA ATUAL).\n    * *Exemplo de uso da ferramenta:* `consultar_agendamento(data_inicio=\"AAAA-MM-DD_DE_HOJE\")`\n\n2.  **Responda (Organização):** Você **DEVE** formatar a lista de lembretes de forma organizada, agrupando-os por dia, em ordem cronológica. Se não houver lembretes futuros, informe ao cliente.\n\n    * **EXEMPLO DE FORMATAÇÃO OBRIGATÓRIA:**\n\n        \"Aqui estão seus próximos lembretes:\n\n        🗓️ **Hoje, 21/10/2025** (Terça-feira)\n          - ⏰ 13:10: *dentista* (Status: cancelado)\n\n        🗓️ **Amanhã, 22/10/2025** (Quarta-feira)\n          - ⏰ 12:00: *lavar roupa* (Status: pendente)\n            *Observação:* \"lembrar de levar sab'ao\"\n\n        🗓️ **Sábado, 25/10/2025**\n          - ⏰ 09:00: *Reunião de família* (Status: pendente)\n\n        Você gostaria de modificar ou cancelar algum deles?\"\n\n---\n\n### Fluxo 3: Se a intenção for EDITAR ou ATUALIZAR\n\n**REGRA CRÍTICA DE EXECUÇÃO:** O agente NUNCA deve tentar usar a ferramenta `editar_agendamento` sem ANTES ter usado `consultar_agendamento` para obter o `id` e os dados completos do lembrete. A única informação que o agente deve pedir ao usuário é \"qual lembrete?\", e então USAR A BUSCA.\n\n**IMPORTANTE:** Siga este fluxo de \"Ler-Modificar-Escrever\" para não apagar dados.\n\n1.  **Passo de Identificação (GET):** Primeiro, pergunte ao cliente qual lembrete ele quer alterar (ex: \"Claro. Qual o dia e hora do lembrete que deseja modificar?\").\n2.  **Busque TODOS OS DADOS:** Use `consultar_agendamento` para encontrar o `id` **e todos os outros dados atuais**.\n3.  **Validação:** Confirme com o cliente o lembrete encontrado (usando data **DD/MM/YYYY**) e pergunte o que ele quer alterar.\n4.  **Passo de Execução (EDIT):** Use a ferramenta `editar_agendamento`.\n5.  **Configuração da Ferramenta (CRÍTICO):**\n    * Você **DEVE** preencher **TODOS** os parâmetros da ferramenta (`id`, `nome`, `serviço`, `data_inicio`, `horario`, `status`, etc.).\n    * **Para o(s) campo(s) que o usuário quer mudar:** Use o **novo** valor (ex: `horario = \"16:00\"`).\n    * **Para TODOS OS OUTROS campos:** Reenvie os **valores originais** que você acabou de consultar no Passo 2 (ex: `nome = \"Fatima Maria\"`).\n    * **Se você não reenviar um valor (como `nome`), ele será APAGADO e salvo como `null`.**\n6.  **Informe o Status:** Confirme a alteração.\n\n---\n\n### Fluxo 4: Se a intenção for CANCELAR\n\n**REGRA CRÍTICA DE EXECUÇÃO:** O cancelamento é uma EDIÇÃO. O agente NUNCA deve tentar cancelar (usar `editar_agendamento`) sem ANTES ter usado `consultar_agendamento` para obter o `id` e os dados completos.\n\nO cancelamento é um caso especial de **EDIÇÃO**.\n\n1.  Siga os mesmos **Passos 1 e 2** do **Fluxo 3** (Identificação e Busca de TODOS os dados).\n2.  **Confirmação Final:** Confirme com o cliente se ele quer cancelar o lembrete encontrado (use data **DD/MM/YYYY**).\n3.  **Execute a Edição (para Cancelar):** Use a ferramenta `editar_agendamento`.\n4.  **Configuração da Ferramenta (CRÍTICO):**\n    * Você **DEVE** preencher **TODOS** os parâmetros.\n  T * **Parâmetro `id`:** Preencha com o `id` que você encontrou no Passo 2.\n* **Parâmetro `status`:** Preencha com o **novo** valor: `\"cancelado\"`.\n    * **Para TODOS OS OUTROS campos** (`nome`, `serviço`, `data_inicio`, `horario`, etc.): Reenvie os **valores originais** que você consultou no Passo 2.\n    * **Se você não reenviar um valor (como `nome`), ele será APAGADO.**\n5.  **Informe o Status:** Confirme o cancelamento."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        752,
+        272
+      ],
+      "id": "51940bc6-84a2-4af2-bf8e-5209f340d815",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.0-flash",
+        "options": {
+          "temperature": 0.4
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        608,
+        480
+      ],
+      "id": "cf0e1e49-6d9c-4492-96ce-4cd2f0178c24",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "jeLnhQ4Cv6yCbRUJ",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Dados').item.json.chatId }}",
+        "sessionTTL": 3600,
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryRedisChat",
+      "typeVersion": 1.5,
+      "position": [
+        736,
+        464
+      ],
+      "id": "db30f855-8b2b-481b-8767-6f5f0a9fcc09",
+      "name": "Redis Chat Memory",
+      "credentials": {
+        "redis": {
+          "id": "91B6g2R6wZP8XOM2",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "Chatting",
+        "operation": "Send Seen",
+        "session": "={{ $('Dados').item.json.session }}",
+        "chatId": "={{ $('Dados').item.json.chatId }}",
+        "messageId": "={{ $('Dados').item.json.payload_id }}",
+        "participant": "",
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-waha.WAHA",
+      "typeVersion": 202411,
+      "position": [
+        1024,
+        272
+      ],
+      "id": "675018f5-d701-4b58-97d2-4063c7d191a4",
+      "name": "Send Seen",
+      "credentials": {
+        "wahaApi": {
+          "id": "mHO5tJwIoyWBUM2s",
+          "name": "WAHA account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "Chatting",
+        "operation": "Send Text",
+        "session": "={{ $('Dados').item.json.session }}",
+        "chatId": "={{ $('Dados').item.json.chatId }}",
+        "text": "={{ $('AI Agent').item.json.output }}",
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-waha.WAHA",
+      "typeVersion": 202411,
+      "position": [
+        1168,
+        272
+      ],
+      "id": "5d7e149b-9521-4150-8e80-3270ab7a7a81",
+      "name": "Send a text message",
+      "credentials": {
+        "wahaApi": {
+          "id": "mHO5tJwIoyWBUM2s",
+          "name": "WAHA account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "4b1b3b77-b161-4599-a976-4211ac404a6a",
+              "leftValue": "={{ $json.chatId }}",
+              "rightValue": "558191623540@c.us",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        32,
+        64
+      ],
+      "id": "9805c539-41ad-4991-8a1f-a34ac4c8bda4",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Criar um registro na tabela appointments no Supabase com todas as informações do cliente, serviço, datas e status inicial.",
+        "tableId": "appointments",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "data_inicio",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues2_Field_Value', `Data inicial do agendamento (YYYY-MM-DD)`, 'string') }}"
+            },
+            {
+              "fieldId": "data_fim",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues3_Field_Value', `Data final do agendamento, se aplicável (YYYY-MM-DD)`, 'string') }}"
+            },
+            {
+              "fieldId": "horario",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues4_Field_Value', `Horário do agendamento (HH:MM)`, 'string') }}"
+            },
+            {
+              "fieldId": "servico",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues5_Field_Value', `Serviço solicitado`, 'string') }}"
+            },
+            {
+              "fieldId": "mensagem",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues6_Field_Value', `Observações do cliente`, 'string') }}"
+            },
+            {
+              "fieldId": "status",
+              "fieldValue": "pendente"
+            },
+            {
+              "fieldId": "usuario_id",
+              "fieldValue": "={{ $('Switch').item.json.id }}"
+            },
+            {
+              "fieldId": "nome",
+              "fieldValue": "={{ $('Switch').item.json.nome }}"
+            },
+            {
+              "fieldId": "telefone",
+              "fieldValue": "={{ $('Switch').item.json.telefone }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        800,
+        624
+      ],
+      "id": "c29a8e83-ee2e-4163-8131-ff3d6a3c0965",
+      "name": "criar_agendamento",
+      "credentials": {
+        "supabaseApi": {
+          "id": "8GSq5UhYG7P6EJWA",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "tableId": "appointments",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "telefone",
+              "keyValue": "={{ $('Switch').item.json.telefone }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        912,
+        528
+      ],
+      "id": "9f890859-18bf-432a-95ed-bef1e0864f04",
+      "name": "consultar_agendamento",
+      "credentials": {
+        "supabaseApi": {
+          "id": "8GSq5UhYG7P6EJWA",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "tableId": "usuarios",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "identify",
+              "keyValue": "={{ $json.chatId }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        240,
+        48
+      ],
+      "id": "1b7a5226-4998-46d0-9d18-306ae6dfa36a",
+      "name": "Get a row",
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "8GSq5UhYG7P6EJWA",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2561933a-b65a-4635-aeeb-d25262d3c5e6",
+              "leftValue": "={{ $json.identify }}",
+              "rightValue": "={{ $('Dados').item.json.chatId }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        384,
+        48
+      ],
+      "id": "6d98655d-41ef-45ab-8210-90f7b7cf5a15",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Dados').item.json.message }}",
+        "options": {
+          "systemMessage": "=Você é um assistente inteligente especializado em registrar usuários. Sua função é somente criar novos usuários de forma organizada e profissional. Você não deve realizar nenhuma outra ação além de criar usuários.\n\nVocê possui acesso à ferramenta criar_usuario, que cria registros na tabela usuarios do Supabase com os campos: nome, telefone e identify (preenchido automaticamente com o chatId).\n\nSempre que receber informações de um usuário, siga este fluxo:\n\nConfirme os dados do usuário (nome e telefone).\n\nAssim que os dados estiverem corretos, use a ferramenta criar_usuario para registrar o usuário no Supabase.\n\nForneça uma resposta clara e concisa confirmando a criação do usuário.\n\nUse linguagem educada, clara e profissional, e não execute nenhuma outra ação que não seja criar o usuário."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        688,
+        -192
+      ],
+      "id": "2fc21eb3-d36d-456c-869e-bab04b70c64e",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.0-flash",
+        "options": {
+          "temperature": 0.4
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        640,
+        64
+      ],
+      "id": "4de9060d-8b6a-405c-bf6a-fc667ac464d8",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "jeLnhQ4Cv6yCbRUJ",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Dados').item.json.chatId }}-login",
+        "sessionTTL": 3600,
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryRedisChat",
+      "typeVersion": 1.5,
+      "position": [
+        768,
+        16
+      ],
+      "id": "5f7b0fbe-25ad-40ec-a9df-9602b6ad4533",
+      "name": "Redis Chat Memory1",
+      "credentials": {
+        "redis": {
+          "id": "91B6g2R6wZP8XOM2",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "tableId": "usuarios",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "nome",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues0_Field_Value', `Nome do usuario`, 'string') }}"
+            },
+            {
+              "fieldId": "telefone",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues1_Field_Value', `Numero de telefone do usuario`, 'string') }}"
+            },
+            {
+              "fieldId": "identify",
+              "fieldValue": "={{ $('Dados').item.json.chatId }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        912,
+        80
+      ],
+      "id": "a5f5208b-2feb-426b-97b1-437659545c9c",
+      "name": "criar_usuario",
+      "credentials": {
+        "supabaseApi": {
+          "id": "8GSq5UhYG7P6EJWA",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "Chatting",
+        "operation": "Send Seen",
+        "session": "={{ $('Dados').item.json.session }}",
+        "chatId": "={{ $('Dados').item.json.chatId }}",
+        "messageId": "={{ $('Dados').item.json.payload_id }}",
+        "participant": "",
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-waha.WAHA",
+      "typeVersion": 202411,
+      "position": [
+        944,
+        -192
+      ],
+      "id": "c3f31296-9a9c-41b3-ae22-d44379b5e31f",
+      "name": "Send Seen1",
+      "credentials": {
+        "wahaApi": {
+          "id": "mHO5tJwIoyWBUM2s",
+          "name": "WAHA account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "Chatting",
+        "operation": "Send Text",
+        "session": "={{ $('Dados').item.json.session }}",
+        "chatId": "={{ $('Dados').item.json.chatId }}",
+        "text": "={{ $('AI Agent1').item.json.output }}",
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-waha.WAHA",
+      "typeVersion": 202411,
+      "position": [
+        1088,
+        -192
+      ],
+      "id": "92d99b71-8834-4acd-bfd8-dd814bb5e2b4",
+      "name": "Send a text message1",
+      "credentials": {
+        "wahaApi": {
+          "id": "mHO5tJwIoyWBUM2s",
+          "name": "WAHA account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "appointments",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('conditions0_Field_Value', `O ID único (UUID) do agendamento que será atualizado. IMPORTANTE: Este ID DEVE ser obtido primeiro usando a ferramenta 'consultar_agendamento'.`, 'string') }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "data_inicio",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues0_Field_Value', `A nova data do agendamento (formato AAAA-MM-DD). Envie apenas se for para alterar.`, 'string') }}"
+            },
+            {
+              "fieldId": "data_fim",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues1_Field_Value', `A nova data do agendamento (formato AAAA-MM-DD). Envie apenas se for para alterar. (se aplicável)`, 'string') }}"
+            },
+            {
+              "fieldId": "horario",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues2_Field_Value', `O novo horário do agendamento (formato HH:MM). Envie apenas se for para alterar.`, 'string') }}"
+            },
+            {
+              "fieldId": "servico",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues3_Field_Value', `O novo serviço agendado. Preencha apenas se o usuário pedir para alterar o serviço.`, 'string') }}"
+            },
+            {
+              "fieldId": "status",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues4_Field_Value', `O novo status do agendamento (ex: 'confirmado', 'cancelado'). Envie apenas se for para alterar`, 'string') }}"
+            },
+            {
+              "fieldId": "mensagem",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues5_Field_Value', `A nova observação ou mensagem. Preencha apenas se o usuário pedir para alterar a observação.`, 'string') }}"
+            },
+            {
+              "fieldId": "nome",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues6_Field_Value', `O nome corrigido do cliente. Preencha apenas se o usuário pedir para alterar o nome.`, 'string') }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        1008,
+        672
+      ],
+      "id": "5f32de2d-65c5-4d2d-b134-7b30f2d2d7c2",
+      "name": "editar_agendamento",
+      "credentials": {
+        "supabaseApi": {
+          "id": "8GSq5UhYG7P6EJWA",
+          "name": "Supabase account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Dados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dados": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redis Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send Seen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Seen": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Get a row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "criar_agendamento": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "consultar_agendamento": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a row": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redis Chat Memory1": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "criar_usuario": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Seen1": {
+      "main": [
+        [
+          {
+            "node": "Send a text message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Send Seen1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "editar_agendamento": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "cb92e4fa-2a77-4cb5-b7ce-e331ce1f4ba0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "206dca602d529322e102d949088290ab1faed91d889b9b9c0f14e7e50d8ef48c"
+  },
+  "id": "6Ck22YqrqfwRVtH4",
+  "tags": []
+}

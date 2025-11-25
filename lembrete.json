@@ -1,0 +1,206 @@
+{
+  "name": "lembrete",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -128,
+        0
+      ],
+      "id": "a89ddb3a-df39-4622-bd3b-b7a45db42874",
+      "name": "Schedule Trigger",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "outputFieldName": "={{ $now }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dateTime",
+      "typeVersion": 2,
+      "position": [
+        32,
+        0
+      ],
+      "id": "73642957-2ef1-43fb-a403-a087adea1f36",
+      "name": "Date & Time"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        400,
+        0
+      ],
+      "id": "8bfc7b0b-4610-4cea-a69b-9f5792ac568d",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "resource": "Chatting",
+        "operation": "Send Text",
+        "session": "default",
+        "chatId": "=55{{ $json.telefone }}@c.us",
+        "text": "=Olá, {{ $json.nome }}! 👋 Este é um lembrete do seu agendamento para o serviço '{{ $json[\"servico\"] }}' às {{ $json[\"horario\"] }}. ",
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-waha.WAHA",
+      "typeVersion": 202411,
+      "position": [
+        624,
+        16
+      ],
+      "id": "db813b17-d723-4a5c-9793-176f8bd89f1e",
+      "name": "Send a text message",
+      "credentials": {
+        "wahaApi": {
+          "id": "mHO5tJwIoyWBUM2s",
+          "name": "WAHA account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "appointments",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $('Loop Over Items').item.json.id }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "status",
+              "fieldValue": "enviado"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        784,
+        16
+      ],
+      "id": "f1c5a89e-b867-40a7-8f63-f31d1eab2f78",
+      "name": "Update a row",
+      "credentials": {
+        "supabaseApi": {
+          "id": "8GSq5UhYG7P6EJWA",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM appointments\nWHERE\n  -- 1. O lembrete NÃO PODE ter sido enviado ainda\n  status = 'pendente'\n  \n  -- 2. O lembrete tem que ser para HOJE\n  AND data_inicio = (NOW() AT TIME ZONE 'America/Recife')::DATE\n  \n  -- 3. A HORA do lembrete deve estar na \"janela\":\n  --    entre a hora atual E a hora atual + 1 hora\n  AND horario BETWEEN (NOW() AT TIME ZONE 'America/Recife')::TIME \n                  AND (NOW() AT TIME ZONE 'America/Recife' + INTERVAL '3 hour')::TIME;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        240,
+        0
+      ],
+      "id": "ab7d737e-3821-4a5f-858d-449aa8cc006c",
+      "name": "Execute a SQL query",
+      "alwaysOutputData": false,
+      "credentials": {
+        "postgres": {
+          "id": "6kzegNmu4exgPn0h",
+          "name": "Postgres account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Date & Time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Date & Time": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message": {
+      "main": [
+        [
+          {
+            "node": "Update a row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "e3672c44-940e-4ef2-b2ec-2c4e0410ef91",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "206dca602d529322e102d949088290ab1faed91d889b9b9c0f14e7e50d8ef48c"
+  },
+  "id": "jNOUHJRbdsXJeBAV",
+  "tags": []
+}
